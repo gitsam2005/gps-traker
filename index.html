@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GPS Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>📍 GPS Tracker</h1>
+    <button onclick="startTracking()">Start Tracking</button>
+    <div id="output">
+      <p><strong>Latitude:</strong> <span id="lat">-</span></p>
+      <p><strong>Longitude:</strong> <span id="lon">-</span></p>
+      <a id="mapLink" href="#" target="_blank">Open in Google Maps</a>
+    </div>
+  </div>
+
+  <script>
+    let watchId;
+
+    function startTracking() {
+      if (navigator.geolocation) {
+        watchId = navigator.geolocation.watchPosition(showPosition, showError, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        });
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    }
+
+    function showPosition(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      document.getElementById("lat").textContent = lat.toFixed(6);
+      document.getElementById("lon").textContent = lon.toFixed(6);
+
+      const mapUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+      const link = document.getElementById("mapLink");
+      link.href = mapUrl;
+      link.textContent = "📍 View on Google Maps";
+    }
+
+    function showError(error) {
+      switch(error.code) {
+        case error.PERMISSION_DENIED:
+          alert("User denied the request for Geolocation.");
+          break;
+        case error.POSITION_UNAVAILABLE:
+          alert("Location information is unavailable.");
+          break;
+        case error.TIMEOUT:
+          alert("The request to get user location timed out.");
+          break;
+        case error.UNKNOWN_ERROR:
+          alert("An unknown error occurred.");
+          break;
+      }
+    }
+  </script>
+</body>
+</html>
